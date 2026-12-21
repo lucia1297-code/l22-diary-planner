@@ -82,9 +82,9 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 $('taskForm').onsubmit=e=>{e.preventDefault();tasks.push({id:uid(),title:$('taskInput').value.trim(),date:today,done:false});$('taskInput').value='';saveLocal();draw()};
 $('tasks').onclick=e=>{let id=e.target.dataset.deleteTask;if(id){tasks=tasks.filter(x=>x.id!==id);saveLocal();draw()}};
 $('tasks').onchange=e=>{let id=e.target.dataset.task;if(id){tasks=tasks.map(x=>x.id===id?{...x,done:e.target.checked}:x);saveLocal();draw()}};
-$('addEvent').onclick=()=> $('eventForm').classList.toggle('hide');$('eventForm').onsubmit=e=>{e.preventDefault();events.push({id:uid(),title:$('eventInput').value.trim(),date:today});$('eventInput').value='';$('eventForm').classList.add('hide');saveLocal();draw()};
+$('addEvent').onclick=()=>{const title=prompt('Event title?');if(title&&title.trim()){events.push({id:uid(),title:title.trim(),date:today});saveLocal();draw()}};$('eventForm').onsubmit=e=>{e.preventDefault();events.push({id:uid(),title:$('eventInput').value.trim(),date:today});$('eventInput').value='';$('eventForm').classList.add('hide');saveLocal();draw()};
 $('events').onclick=e=>{let id=e.target.dataset.deleteEvent;if(id){events=events.filter(x=>x.id!==id);saveLocal();draw()}};
-$('addGoal').onclick=()=> $('goalForm').classList.toggle('hide');$('goalForm').onsubmit=e=>{e.preventDefault();goals.push({id:uid(),title:$('goalInput').value.trim(),done:false});$('goalInput').value='';$('goalForm').classList.add('hide');saveLocal();draw()};
+$('addGoal').onclick=()=>{const title=prompt('Monthly goal?');if(title&&title.trim()){goals.push({id:uid(),title:title.trim(),done:false});saveLocal();draw()}};$('goalForm').onsubmit=e=>{e.preventDefault();goals.push({id:uid(),title:$('goalInput').value.trim(),done:false});$('goalInput').value='';$('goalForm').classList.add('hide');saveLocal();draw()};
 $('goals').onchange=e=>{let id=e.target.dataset.goal;if(id){goals=goals.map(x=>x.id===id?{...x,done:e.target.checked}:x);saveLocal();draw()}};
 $('goals').onclick=e=>{let id=e.target.dataset.deleteGoal;if(id){goals=goals.filter(x=>x.id!==id);saveLocal();draw()}};
 $('saveJournal').onclick=()=>{let text=$('journalText').value.trim();if(text){journals.push({id:uid(),text,date:today});$('journalText').value='';saveLocal();draw()}};
