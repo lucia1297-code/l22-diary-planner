@@ -27,9 +27,17 @@ test('L22 interactions and mobile layout', async ({ page }) => {
   await page.locator('#saveJournal').click();
   await expect(page.locator('#journalList')).toContainText('PW test journal');
 
-  // Nav button
+  // Nav button must switch visible sections, not only the label
   await page.locator('nav button[data-view="Planner"]').click();
   await expect(page.locator('#viewName')).toHaveText('Planner');
+  await expect(page.locator('.hero')).toBeHidden();
+  await expect(page.locator('#tasks').locator('xpath=..')).toBeHidden();
+  await expect(page.locator('#week')).toBeVisible();
+  await page.locator('nav button[data-view="Daily Tasks"]').click();
+  await expect(page.locator('#taskForm')).toBeVisible();
+  await expect(page.locator('#week')).toBeHidden();
+  await page.locator('nav button[data-view="Dashboard"]').click();
+  await expect(page.locator('.hero')).toBeVisible();
 
   // Mobile horizontal overflow check
   await page.setViewportSize({ width: 375, height: 812 });
