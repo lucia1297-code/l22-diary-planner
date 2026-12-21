@@ -48,8 +48,9 @@ test('L22 interactions and mobile layout', async ({ page }) => {
 test('L22 persistence CRUD, cloud status, and responsive widths', async ({ page }) => {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.addInitScript(() => ['l22tasks','l22events','l22goals','l22journals'].forEach(k => localStorage.removeItem(k)));
   await page.goto('https://lucia1297-code.github.io/l22-diary-planner/');
+  await page.evaluate(() => ['l22tasks','l22events','l22goals','l22journals'].forEach(k => localStorage.removeItem(k)));
+  await page.reload();
   await expect(page.locator('#cloudStatus')).toContainText('Local storage mode');
 
   await page.locator('#taskInput').fill('Persistence probe');
