@@ -86,3 +86,35 @@ test('L22 persistence CRUD, cloud status, and responsive widths', async ({ page 
   await expect(page.locator('#cloudStatus')).toContainText('Sign in to sync');
   expect(errors).toEqual([]);
 });
+
+
+test('L22 secondary controls and goal completion', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto('https://lucia1297-code.github.io/l22-diary-planner/');
+  await page.evaluate(() => ['l22tasks','l22events','l22goals','l22journals'].forEach(k => localStorage.removeItem(k)));
+  await page.reload();
+
+  const initialTitle = await page.title();
+  await page.locator('#brandSwitch').click();
+  await expect(page).toHaveTitle(/ASX/);
+  await page.locator('#brandSwitch').click();
+  await expect(page).toHaveTitle(initialTitle);
+
+  await page.locator('#lang').click();
+  await expect(page.locator('#lang')).toHaveText('English');
+  await page.locator('#lang').click();
+  await expect(page.locator('#lang')).toHaveText('한국어');
+
+  page.once('dialog', d => d.accept('Goal completion QA'));
+  await page.locator('#addGoal').click();
+  await expect(page.locator('#goals')).toContainText('Goal completion QA');
+  await page.locator('#goals input[type=checkbox]').check();
+  await expect(page.locator('#goals input[type=checkbox]')).toBeChecked();
+
+  await page.locator('#focusAdd').click();
+  await expect(page.locator('#taskInput')).toBeFocused();
+  await page.locator('#sync').click();
+  await expect(page.locator('#cloudStatus')).toContainText('Sign in to sync');
+  expect(errors).toEqual([]);
+});
