@@ -27,3 +27,37 @@
 
 ### 완료 판정
 현재 **QA 진행 중 / 완성 판정 보류**. 에이전트의 테스트 결과와 증거를 확인한 뒤 이 문서를 업데이트한다.
+
+
+## 2026-12-21 — Playwright CI 상호작용 QA (확장)
+
+### 자동 브라우저 검증 결과
+- QA workflow run: [50792763369](https://github.com/lucia1297-code/l22-diary-planner/actions/runs/50792763369)
+- commit: `3e4edcb`
+- 상태: **Success**
+- Playwright: **3 passed**
+- 실행 환경: GitHub Actions Ubuntu + Chromium
+- JS pageerror: 테스트에서 수집, 0건으로 통과.
+
+### 검증된 동작
+1. Task 생성 및 체크 완료 상태 반영
+2. Event 생성 (브라우저 prompt 응답)
+3. Goal 생성 (prompt) 및 체크 완료 반영
+4. Journal 저장
+5. 데이터 새로고침 후 localStorage 기반 지속성(Task/Event/Goal/Journal)
+6. CRUD 삭제 동작 네 항목 확인
+7. Navigation view 전환
+8. ASX/L22 브랜드 제목 토글
+9. 언어 버튼 한국어/English 토글
+10. focusAdd 버튼이 Task 입력으로 포커스 이동
+11. 로그인 전 Sync 버튼의 안내 문구 확인
+12. 모바일·태블릿·PC 뷰포트 가로 overflow: 320, 375, 520, 768, 1024, 1440px 모두 document/body width가 viewport와 일치.
+
+### 워크플로우 개선
+- Playwright workflow의 checkout/setup-node action을 v7로 갱신하여 Node 20 deprecation 경고가 발생하던 이전 설정을 교체함.
+- Pages 배포 run [50792763371](https://github.com/lucia1297-code/l22-diary-planner/actions/runs/50792763371): **Success**.
+
+### 남은 검증 한계 / 미완료
+- 실제 Supabase 계정으로 가입·로그인·DB upsert/read 및 RLS 정책의 end-to-end 테스트는 수행하지 않음. 로그인 전 상태만 자동 검증.
+- 사용자 PC의 실제 브라우저에서 시각적 확인, 모바일 실기기 점검은 수행하지 않음.
+- 따라서 로컬 CRUD 및 반응형 자동 테스트 통과는 확인했으나, 전체 서비스의 모든 환경에 대한 최종 완성 판정은 보류.
