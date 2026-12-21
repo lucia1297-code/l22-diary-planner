@@ -36,6 +36,11 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
  .form input{min-width:0;width:100%}
 }
 
+/* Layout correction: constrain grid track so main intrinsic width cannot push sidebar outward */
+.app{grid-template-columns:245px minmax(0,1fr)!important}
+.main{width:auto!important;min-width:0!important;max-width:100%!important}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)!important}}
+
 /* HARD FIX: sidebar account controls must wrap inside narrow screens */
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0!important;padding:0!important;width:100%!important;max-width:100vw!important;overflow-x:clip!important}
@@ -90,7 +95,7 @@ $('goals').onclick=e=>{let id=e.target.dataset.deleteGoal;if(id){goals=goals.fil
 $('saveJournal').onclick=()=>{let text=$('journalText').value.trim();if(text){journals.push({id:uid(),text,date:today});$('journalText').value='';saveLocal();draw()}};
 $('journalList').onclick=e=>{let id=e.target.dataset.deleteJournal;if(id){journals=journals.filter(x=>x.id!==id);saveLocal();draw()}};
 $('focusAdd').onclick=()=>{$('taskInput').focus();window.scrollTo({top:document.querySelector('#taskForm').offsetTop,behavior:'smooth'})};
-$('nav').onclick=e=>{let b=e.target.closest('button[data-view]');if(b){view=b.dataset.view;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x===b));$('viewName').textContent=view}};
+$('nav').onclick=e=>{let b=e.target.closest('button[data-view]');if(!b)return;view=b.dataset.view;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x===b));$('viewName').textContent=view;\nconst panels={hero:document.querySelector('.hero'),metrics:document.querySelector('.metrics'),tasks:$('taskForm').closest('.card'),planner:$('week').closest('.card'),goals:$('goals').closest('.card'),journal:$('journalText').closest('.card')};\nObject.values(panels).forEach(p=>p.classList.add('hide'));\nif(view==='Dashboard'){Object.values(panels).forEach(p=>p.classList.remove('hide'));}\nelse if(view==='Planner'){panels.planner.classList.remove('hide');}\nelse if(view==='Daily Tasks'){panels.tasks.classList.remove('hide');}\nelse if(view==='Weekly Review'){panels.tasks.classList.remove('hide');panels.planner.classList.remove('hide');}\nelse if(view==='Monthly Goals'){panels.goals.classList.remove('hide');}\nelse if(view==='Archive'||view==='Journal'){panels.journal.classList.remove('hide');}\nwindow.scrollTo({top:0,behavior:'instant'});};
 $('brandSwitch').onclick=()=>{document.title=document.title.includes('ASX')?'L22 Diary Planner':'ASX Diary · L22';$('brandSwitch').textContent=document.title.includes('ASX')?'ASX DIARY':'L22 DIARY PLANNER'};
 $('lang').onclick=()=>{let ko=$('lang').textContent==='한국어';$('lang').textContent=ko?'English':'한국어';$('viewName').textContent=ko?'대시보드':view};
 $('signup').onclick=async()=>{if(!sb){$('cloudStatus').textContent='Cloud auth unavailable: Supabase client script did not load. Local planner remains active.';return}let {data,error}=await sb.auth.signUp({email:$('email').value,password:$('password').value});$('cloudStatus').textContent=error?error.message:'Account created. Check email for confirmation.'};
