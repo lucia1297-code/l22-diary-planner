@@ -1,0 +1,18 @@
+{
+  "name": "L22 Diary Planner",
+  "short_name": "L22 Diary",
+  "description": "Personal workspace planner",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#edf2ff",
+  "theme_color": "#243f9d",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
