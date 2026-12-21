@@ -43,3 +43,45 @@ test('L22 interactions and mobile layout', async ({ page }) => {
   expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
   expect(errors).toEqual([]);
 });
+
+
+test('L22 persistence CRUD, cloud status, and responsive widths', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.addInitScript(() => ['l22tasks','l22events','l22goals','l22journals'].forEach(k => localStorage.removeItem(k)));
+  await page.goto('https://lucia1297-code.github.io/l22-diary-planner/');
+  await expect(page.locator('#cloudStatus')).toContainText('Local storage mode');
+
+  await page.locator('#taskInput').fill('Persistence probe');
+  await page.locator('#taskForm button').click();
+  page.once('dialog', d => d.accept('Event persistence probe'));
+  await page.locator('#addEvent').click();
+  page.once('dialog', d => d.accept('Goal persistence probe'));
+  await page.locator('#addGoal').click();
+  await page.locator('#journalText').fill('Journal persistence probe');
+  await page.locator('#saveJournal').click();
+  await page.reload();
+  await expect(page.locator('#tasks')).toContainText('Persistence probe');
+  await expect(page.locator('#events')).toContainText('Event persistence probe');
+  await expect(page.locator('#goals')).toContainText('Goal persistence probe');
+  await expect(page.locator('#journalList')).toContainText('Journal persistence probe');
+
+  await page.locator('#tasks [data-delete-task]').click();
+  await expect(page.locator('#tasks')).not.toContainText('Persistence probe');
+  await page.locator('#events [data-delete-event]').click();
+  await expect(page.locator('#events')).not.toContainText('Event persistence probe');
+  await page.locator('#goals [data-delete-goal]').click();
+  await expect(page.locator('#goals')).not.toContainText('Goal persistence probe');
+  await page.locator('#journalList [data-delete-journal]').click();
+  await expect(page.locator('#journalList')).not.toContainText('Journal persistence probe');
+
+  for (const width of [320, 375, 520, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const metrics = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth, body: document.body.scrollWidth }));
+    console.log('Responsive width:', width, metrics);
+    expect(metrics.document, 'horizontal overflow at width ' + width).toBeLessThanOrEqual(metrics.viewport + 1);
+  }
+  await page.locator('#sync').click();
+  await expect(page.locator('#cloudStatus')).toContainText('Sign in to sync');
+  expect(errors).toEqual([]);
+});
